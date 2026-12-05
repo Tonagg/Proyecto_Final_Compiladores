@@ -159,13 +159,17 @@ Comentarios & \tk{// ...} \ \ \tk{/* ... */} & Separadores & \tk{;} \ \tk{,} \ \
 
 \subsection{Error de sintaxis (léxico)}
 \lstinputlisting[style=fuente]{../ejemplos/error_lexico.c8}
-\lstinputlisting[style=errores]{../ejemplos/error_lexico.salida}
+\begin{center}
+\includegraphics[width=0.83\linewidth]{images/captura_error_lexico.png}
+\end{center}
 \tk{0x1G} no es un hexadecimal válido (\tk{G} no es dígito hexadecimal) y \tk{@} no pertenece al alfabeto.
 Gracias al literal de reemplazo, el parser no reporta errores adicionales: hay 0 errores sintácticos.
 
 \subsection{Error de gramática (sintáctico)}
 \lstinputlisting[style=fuente]{../ejemplos/error_sintactico.c8}
-\lstinputlisting[style=errores]{../ejemplos/error_sintactico.salida}
+\begin{center}
+\includegraphics[width=\linewidth]{images/captura_error_sintactico.png}
+\end{center}
 Línea 5: sólo se admite una comparación por \tk{if}; tras \tk{a < b} se esperaba \tk{goto}.
 Línea 6: falta el \tk{;}; Bison lo detecta al leer el siguiente token, \tk{FIN}, en la línea 7. La recuperación
 con \tk{error ';'} permite reportar los dos errores en una sola pasada.
