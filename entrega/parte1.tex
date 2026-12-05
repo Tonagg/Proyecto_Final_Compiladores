@@ -3,7 +3,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \IfFileExists{spanish.ldf}{\usepackage[spanish,es-noshorthands,es-tabla]{babel}}{}
-\usepackage[margin=2cm]{geometry}
+\usepackage[margin=2cm,headheight=14pt]{geometry}
 \usepackage{xcolor}
 \usepackage{listings}
 \usepackage{booktabs}
@@ -11,6 +11,15 @@
 \usepackage{titlesec}
 \usepackage{multicol}
 \usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhead[L]{Compiladores}
+\fancyhead[C]{Miniproyecto}
+\fancyhead[R]{Facultad de Ciencias UNAM}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue!50!black}
 
@@ -60,12 +69,38 @@
 
 \begin{document}
 
-\begin{center}
-{\Large\bfseries Miniproyecto calc8 --- Parte 1: sintaxis y gramática}\\[3pt]
-Compiladores \quad·\quad Facultad de Ciencias, UNAM\\[2pt]
-González Gutiérrez Antonio Tonatiuh \quad (321195476)
-\end{center}
-\vspace{-2pt}
+\begin{titlepage}
+    \centering
+    \vspace{2cm}
+    \IfFileExists{images/Logo_UNAM.png}{\includegraphics[height=3.2cm]{images/Logo_UNAM.png}}{}
+    \hfill
+    \IfFileExists{images/Logo_FC.png}{\includegraphics[height=3.2cm]{images/Logo_FC.png}}{}\par
+    \vspace{0.5cm}
+    {\scshape\LARGE \textbf{UNIVERSIDAD NACIONAL AUTÓNOMA DE MÉXICO} \par}
+    \vspace{0.5cm}
+    {\scshape\LARGE FACULTAD DE CIENCIAS \par}
+    {\scshape\Large Ciencias de la Computación \par}
+    \vspace{0.5cm}
+    {\scshape\Huge Compiladores \par}
+    {\scshape\Huge Semestre 2027-1 \par}
+    \vspace{0.8cm}
+    {\scshape\Huge \textbf{Miniproyecto} \par}
+    {\scshape\Huge \textbf{Parte 1: Sintaxis y gramática} \par}
+    \vspace{0.8cm}
+    {\Large Integrantes: \par}
+    \vspace{0.5cm}
+    \noindent\begin{tabular}{p{10cm}p{3.5cm}}
+    \toprule
+    \Large
+    Escobar Gonzalez Isaac Giovani & \Large 321336400 \\
+    \Large
+    González Gutiérrez Antonio Tonatiuh & \Large 321195476 \\
+    \bottomrule
+    \end{tabular}\\
+    \vspace{0.8cm}
+    {\itshape\Large Fecha de entrega: 11 de Diciembre de 2026 \par}
+\end{titlepage}
+
 
 % =====================================================================
 \section{Resumen de decisiones}
