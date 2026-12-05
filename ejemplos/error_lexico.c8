@@ -1,0 +1,4 @@
+// Errores de sintaxis (lexicos): el compilador los reporta todos
+unsigned a = 0x1G;
+signed b = 10;
+b = b + 3 @;

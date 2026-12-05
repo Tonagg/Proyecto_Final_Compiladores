@@ -1,0 +1,4 @@
+Error lexico (linea 2, columna 14): literal hexadecimal mal formado '0x1G'
+Error lexico (linea 4, columna 11): caracter no valido '@'
+
+Compilacion detenida: 2 error(es) lexico(s), 0 error(es) sintactico(s). No se genera codigo.

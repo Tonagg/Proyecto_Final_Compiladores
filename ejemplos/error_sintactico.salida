@@ -1,0 +1,4 @@
+Error sintactico (linea 5): no se esperaba operador relacional; se esperaba goto, AND, OR, XOR, '+' o '-'
+Error sintactico (linea 7): no se esperaba identificador; se esperaba AND, OR, XOR, '+', '-' o ';'
+
+Compilacion detenida: 0 error(es) lexico(s), 2 error(es) sintactico(s). No se genera codigo.

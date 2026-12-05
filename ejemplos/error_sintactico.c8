@@ -1,0 +1,7 @@
+// Errores de gramatica (sintacticos)
+signed a = 5;
+signed b = 2;
+signed c = 9;
+if a < b < c goto FIN;
+a = a + 1
+FIN:

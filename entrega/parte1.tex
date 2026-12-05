@@ -1,0 +1,138 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\IfFileExists{spanish.ldf}{\usepackage[spanish,es-noshorthands,es-tabla]{babel}}{}
+\usepackage[margin=2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{multicol}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue!50!black}
+
+\definecolor{fondo}{RGB}{246,246,243}
+\definecolor{borde}{RGB}{200,200,195}
+\definecolor{clave}{RGB}{0,70,140}
+\definecolor{coment}{RGB}{110,110,110}
+\definecolor{err}{RGB}{170,30,30}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.1ex}{0.6ex}
+\titlespacing*{\subsection}{0pt}{1ex}{0.4ex}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45ex}
+\setlist{nosep,leftmargin=1.3em}
+
+\lstdefinelanguage{calc8}{
+  morekeywords={signed,unsigned,if,goto,AND,OR,XOR},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/}
+}
+\lstdefinelanguage{hc11}{
+  morekeywords={LDAA,STAA,ADDA,SUBA,ANDA,ORAA,EORA,CMPA,CLR,JMP,BRA,BLT,BLE,BGT,BGE,BLO,BLS,BHI,BHS,BEQ,BNE,ORG,RMB},
+  sensitive=true,
+  morecomment=[l]{;}
+}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{clave}\bfseries,
+  commentstyle=\color{coment}\itshape,
+  backgroundcolor=\color{fondo},
+  frame=single, rulecolor=\color{borde},
+  framesep=3pt, xleftmargin=4pt, xrightmargin=4pt,
+  columns=fullflexible, keepspaces=true,
+  showstringspaces=false,
+  aboveskip=4pt, belowskip=4pt,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+}
+\lstdefinestyle{fuente}{language=calc8,numbers=left,numberstyle=\tiny\color{coment},numbersep=5pt,xleftmargin=14pt}
+\lstdefinestyle{salida}{language={},basicstyle=\ttfamily\scriptsize}
+\lstdefinestyle{errores}{language={},basicstyle=\ttfamily\scriptsize\color{err},breaklines=true,breakindent=2em}
+
+\newcommand{\tk}[1]{\texttt{#1}}
+\lstdefinelanguage{flexbison}{morekeywords={},sensitive=true}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Miniproyecto calc8 --- Parte 1: sintaxis y gramática}\\[3pt]
+Compiladores \quad·\quad Facultad de Ciencias, UNAM\\[2pt]
+González Gutiérrez Antonio Tonatiuh \quad (321195476)
+\end{center}
+\vspace{-2pt}
+
+% =====================================================================
+\section{Resumen de decisiones}
+
+\textbf{Sintaxis (léxico, Flex).} Estilo C:
+\begin{center}\small
+\begin{tabular}{@{}ll@{\qquad}ll@{}}
+\toprule
+Tipos & \tk{signed} ($-128..127$), \tk{unsigned} ($0..255$) & Literales & \tk{42}, \tk{-5}, \tk{0x2A} / \tk{0X2A}\\
+Operadores & \tk{+  -  AND  OR  XOR} & Relacionales & \tk{==  !=  <  <=  >  >=}\\
+Saltos & \tk{goto L;} \ \ \tk{if a < b goto L;} & Etiquetas & \tk{L:}\\
+Comentarios & \tk{// ...} \ \ \tk{/* ... */} & Separadores & \tk{;} \ \tk{,} \ \tk{=} \ \tk{( )}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item Flex toma el lexema más largo y, en empate, la regla de más arriba; por eso las palabras reservadas van
+      antes que los identificadores (\tk{if} es palabra reservada, \tk{iffy} es identificador).
+\item Errores léxicos: carácter no válido, hexadecimal mal formado (\tk{0x}, \tk{0x1G}), número pegado a letras
+      (\tk{12abc}) y comentario sin cerrar. Se reportan con línea y columna y el léxico sigue leyendo.
+\item Tras un literal mal formado el léxico entrega un literal de reemplazo, para que el parser no produzca
+      errores en cascada.
+\end{itemize}
+
+\textbf{Gramática (sintáctico, Bison).} Recursión por la izquierda y precedencia declarada (0 conflictos):
+\[
+\begin{array}{@{}r@{\;\to\;}l@{\qquad}r@{\;\to\;}l@{}}
+\textit{prog} & \textit{decls}\ \textit{sents} &
+\textit{sent} & \texttt{ID = } \textit{expr}\texttt{ ;} \ \mid\ \texttt{ID :} \ \mid\ \texttt{goto ID ;}\\
+\textit{decl} & \textit{tipo}\ \textit{lista}\ \texttt{;} &
+ \multicolumn{2}{l}{\qquad\quad\ \ \mid\ \texttt{if } \textit{expr}\ \textit{rel}\ \textit{expr}\ \texttt{goto ID ;}}\\
+\textit{lista} & \textit{lista}\ \texttt{,}\ \textit{una} \mid \textit{una} &
+\textit{expr} & \textit{expr}\ \textit{op}\ \textit{expr} \mid \texttt{(}\textit{expr}\texttt{)} \mid \texttt{ID} \mid \texttt{DEC} \mid \texttt{HEX} \mid \texttt{-}\,\texttt{DEC}\\
+\textit{una} & \texttt{ID} \mid \texttt{ID = } \textit{expr} &
+\multicolumn{2}{l}{\text{precedencia: } \texttt{OR} < \texttt{XOR} < \texttt{AND} < \texttt{+}\,\texttt{-}\ \ \text{(todas asociativas a la izquierda)}}
+\end{array}
+\]
+\begin{itemize}
+\item Todas las declaraciones van antes que las sentencias; se admiten listas e inicialización (\tk{signed a = 1, b;}).
+\item Recursión por la izquierda en las listas: en un parser LR se reduce conforme se avanza y la pila no crece.
+\item La regla de \textit{expr} es ambigua; la precedencia con \tk{\%left} resuelve los empates, de modo que
+      \tk{a OR b AND c} se agrupa como \tk{a OR (b AND c)}.
+\item Los relacionales \emph{no} son expresiones: sólo existen dentro de la regla del \tk{if}, así \tk{a < b < c} o
+      \tk{x = a < b} son errores de gramática.
+\item El literal negativo lo arma la gramática (\tk{'-' DEC}), no el léxico; por eso \tk{b-5} se lee como resta.
+\item Recuperación con \tk{error ';'}: tras un error se descarta hasta el siguiente \tk{;} y se sigue, para reportar
+      todos los errores en una pasada. Los mensajes dicen qué token se encontró y cuáles se esperaban.
+\end{itemize}
+
+\newpage
+% =====================================================================
+\section{Evidencia de funcionamiento}
+
+\textit{Convención:} ``error de sintaxis'' es el error en la forma de las palabras (fase léxica, Flex) y
+``error de gramática'' el error en el orden de las palabras (fase sintáctica, Bison).
+
+\subsection{Error de sintaxis (léxico)}
+\lstinputlisting[style=fuente]{../ejemplos/error_lexico.c8}
+\lstinputlisting[style=errores]{../ejemplos/error_lexico.salida}
+\tk{0x1G} no es un hexadecimal válido (\tk{G} no es dígito hexadecimal) y \tk{@} no pertenece al alfabeto.
+Gracias al literal de reemplazo, el parser no reporta errores adicionales: hay 0 errores sintácticos.
+
+\subsection{Error de gramática (sintáctico)}
+\lstinputlisting[style=fuente]{../ejemplos/error_sintactico.c8}
+\lstinputlisting[style=errores]{../ejemplos/error_sintactico.salida}
+Línea 5: sólo se admite una comparación por \tk{if}; tras \tk{a < b} se esperaba \tk{goto}.
+Línea 6: falta el \tk{;}; Bison lo detecta al leer el siguiente token, \tk{FIN}, en la línea 7. La recuperación
+con \tk{error ';'} permite reportar los dos errores en una sola pasada.
+
+\end{document}
