@@ -107,14 +107,13 @@
 
 \textbf{Sintaxis (léxico, Flex).} Estilo C:
 \begin{center}\small
+{\renewcommand{\arraystretch}{1.6}
 \begin{tabular}{@{}ll@{\qquad}ll@{}}
-\toprule
 Tipos & \tk{signed} ($-128..127$), \tk{unsigned} ($0..255$) & Literales & \tk{42}, \tk{-5}, \tk{0x2A} / \tk{0X2A}\\
 Operadores & \tk{+  -  AND  OR  XOR} & Relacionales & \tk{==  !=  <  <=  >  >=}\\
 Saltos & \tk{goto L;} \ \ \tk{if a < b goto L;} & Etiquetas & \tk{L:}\\
 Comentarios & \tk{// ...} \ \ \tk{/* ... */} & Separadores & \tk{;} \ \tk{,} \ \tk{=} \ \tk{( )}\\
-\bottomrule
-\end{tabular}
+\end{tabular}}
 \end{center}
 \begin{itemize}
 \item Flex toma el lexema más largo y, en empate, la regla de más arriba; por eso las palabras reservadas van
@@ -158,7 +157,7 @@ Comentarios & \tk{// ...} \ \ \tk{/* ... */} & Separadores & \tk{;} \ \tk{,} \ \
 ``error de gramática'' el error en el orden de las palabras (fase sintáctica, Bison).
 
 \subsection{Error de sintaxis (léxico)}
-\lstinputlisting[style=fuente]{../ejemplos/error_lexico.c8}
+\lstinputlisting[style=fuente,frame=none,backgroundcolor={}]{../ejemplos/error_lexico.c8}
 \begin{center}
 \includegraphics[width=0.83\linewidth]{images/captura_error_lexico.png}
 \end{center}
@@ -166,7 +165,7 @@ Comentarios & \tk{// ...} \ \ \tk{/* ... */} & Separadores & \tk{;} \ \tk{,} \ \
 Gracias al literal de reemplazo, el parser no reporta errores adicionales: hay 0 errores sintácticos.
 
 \subsection{Error de gramática (sintáctico)}
-\lstinputlisting[style=fuente]{../ejemplos/error_sintactico.c8}
+\lstinputlisting[style=fuente,frame=none,backgroundcolor={}]{../ejemplos/error_sintactico.c8}
 \begin{center}
 \includegraphics[width=\linewidth]{images/captura_error_sintactico.png}
 \end{center}
