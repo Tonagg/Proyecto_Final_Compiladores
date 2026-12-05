@@ -1,0 +1,11 @@
+# Archivos generados al compilar
+calc8
+*.o
+parser.tab.c
+parser.tab.h
+lex.yy.c
+
+# Archivos auxiliares de LaTeX
+*.aux
+*.log
+*.out
